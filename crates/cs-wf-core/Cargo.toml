@@ -1,0 +1,21 @@
+[package]
+name = "cs-wf-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Safe bounded-slab SafeTensors core, O_NOFOLLOW I/O, error redaction, Philox4x32-10 & ChaCha20 RNG, and SanitizerCertV1 schemas (CS-WeightForensics Spec)"
+
+[lints]
+workspace = true
+
+[dependencies]
+wf-metrology.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

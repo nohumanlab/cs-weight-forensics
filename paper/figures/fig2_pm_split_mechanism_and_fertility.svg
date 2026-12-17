@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="820" viewBox="0 0 1280 820">
+<rect width="1280" height="820" fill="#FFFFFF"/>
+<text x="28" y="34" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#0F172A">Figure 2: Pre-Tokenizer \p{M} Severing Mechanism &amp; Counterfactual Fertility Recovery</text>
+<text x="28" y="56" font-family="DejaVu Sans, sans-serif" font-size="12" fill="#475569">Panel A traces Thai words (&quot;ที่&quot;, &quot;เป็น&quot;, &quot;ไม่&quot;) through regex Split vs BPE merges. Panel B quantifies token reductions from --simulate-pm-fix.</text>
+<rect x="28" y="74" width="1224" height="324" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="46" y="98" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Panel A: Concrete Thai Pre-Tokenizer Chunking &amp; Bypassed Dead Vocab IDs</text>
+<text x="310" y="126" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#1E293B">Input: &quot;ที่&quot;</text>
+<text x="620" y="126" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#1E293B">Input: &quot;เป็น&quot;</text>
+<text x="930" y="126" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="13" font-weight="700" fill="#1E293B">Input: &quot;ไม่&quot;</text>
+<rect x="42" y="138" width="1196" height="40" rx="5" fill="#FEF2F2" stroke="#E2E8F0"/>
+<text x="52" y="154" font-family="DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Qwen2.5/3 / SeaLLMs / DS-R1</text>
+<text x="52" y="169" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#991B1B">cl100k \p{L}+ (blind)</text>
+<text x="310" y="154" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;ท&quot; | &quot;ี่&quot;]</text>
+<text x="310" y="169" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#991B1B">[35884, 47171] (dead 123828)</text>
+<text x="620" y="154" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;เป&quot; | &quot;็น&quot;]</text>
+<text x="620" y="169" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#991B1B">[123900, 123909] (dead 124027)</text>
+<text x="930" y="154" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;ไม&quot; | &quot;่&quot;]</text>
+<text x="930" y="169" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#991B1B">[86032, 18625] (dead 124033)</text>
+<rect x="42" y="184" width="1196" height="40" rx="5" fill="#FFFBEB" stroke="#E2E8F0"/>
+<text x="52" y="200" font-family="DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Qwen2.5 (--simulate-pm-fix)</text>
+<text x="52" y="215" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#92400E">[\p{L}\p{M}]+ (counterfactual)</text>
+<text x="310" y="200" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;ที่&quot;]</text>
+<text x="310" y="215" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#92400E">[123828] (UNLOCKED DEAD!)</text>
+<text x="620" y="200" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;เป็น&quot;]</text>
+<text x="620" y="215" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#92400E">[124027] (UNLOCKED DEAD!)</text>
+<text x="930" y="200" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;ไม่&quot;]</text>
+<text x="930" y="215" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#92400E">[124033] (UNLOCKED DEAD!)</text>
+<rect x="42" y="230" width="1196" height="40" rx="5" fill="#FEF3C7" stroke="#E2E8F0"/>
+<text x="52" y="246" font-family="DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Llama-3.1-8B-Instruct</text>
+<text x="52" y="261" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#92400E">cl100k \p{L}+ (native-blind)</text>
+<text x="310" y="246" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;ท&quot; | &quot;ี่&quot;]</text>
+<text x="310" y="261" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#92400E">[36984, 48271] (no whole ID)</text>
+<text x="620" y="246" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;เป&quot; | &quot;็น&quot;]</text>
+<text x="620" y="261" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#92400E">[100534, 100517] (no whole ID)</text>
+<text x="930" y="246" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;ไม&quot; | &quot;่&quot;]</text>
+<text x="930" y="261" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#92400E">[87132, 19138] (no whole ID)</text>
+<rect x="42" y="276" width="1196" height="40" rx="5" fill="#EFF6FF" stroke="#E2E8F0"/>
+<text x="52" y="292" font-family="DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">gpt-oss-20B / DeepSeek-V3</text>
+<text x="52" y="307" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#1E40AF">o200k / DS-V3 (\p{M}-aware)</text>
+<text x="310" y="292" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;ที่&quot;]</text>
+<text x="310" y="307" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#1E40AF">[12144] / DS3 [5689]</text>
+<text x="620" y="292" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;เป็น&quot;]</text>
+<text x="620" y="307" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#1E40AF">[34044] / DS3 [9108]</text>
+<text x="930" y="292" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;ไม่&quot;]</text>
+<text x="930" y="307" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#1E40AF">[28546] / DS3 [14335]</text>
+<rect x="42" y="322" width="1196" height="40" rx="5" fill="#F0FDF4" stroke="#E2E8F0"/>
+<text x="52" y="338" font-family="DejaVu Sans, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Typhoon-2.1-Gemma3-4B</text>
+<text x="52" y="353" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#166534">SentencePiece Metaspace</text>
+<text x="310" y="338" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;ที่&quot;]</text>
+<text x="310" y="353" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#166534">[5332] (active 1:1)</text>
+<text x="620" y="338" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;เป็น&quot;]</text>
+<text x="620" y="353" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#166534">[15319] (active 1:1)</text>
+<text x="930" y="338" font-family="Loma, Garuda, DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">[&quot;ไม่&quot;]</text>
+<text x="930" y="353" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#166534">[18351] (active 1:1)</text>
+<rect x="42" y="368" width="1196" height="22" rx="4" fill="#991B1B"/>
+<text x="640" y="383" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="10.5" font-weight="700" fill="#FFFFFF">SAFETY WARNING: Hot-patching \p{M} onto already-trained checkpoints is UNSAFE — unlocked IDs (123828, 124027, 124033) sit in the dead-sink (cos &gt;= 0.985)!</text>
+<rect x="28" y="414" width="596" height="372" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="46" y="438" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Panel B1: Qwen2.5-3B Counterfactual --simulate-pm-fix Fertility</text>
+<text x="46" y="456" font-family="DejaVu Sans, sans-serif" font-size="11" fill="#475569">Tokens per sentence before (red) vs after (teal) adding \p{M}.</text>
+<text x="46" y="493" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#1E293B">Thai (14 words, 60 ch)</text>
+<text x="46" y="508" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#64748B">chunks: 13 -&gt; 1</text>
+<rect x="235" y="480" width="78" height="14" rx="3" fill="#DC2626"/>
+<rect x="235" y="497" width="36" height="14" rx="3" fill="#0D9488"/>
+<text x="321" y="500" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="700" fill="#0F172A">26 -&gt; 12 (-53.8%)</text>
+<text x="46" y="539" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#1E293B">Arabic voc. (8 words, 99 ch)</text>
+<text x="46" y="554" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#64748B">chunks: 49 -&gt; 9</text>
+<rect x="235" y="526" width="240" height="14" rx="3" fill="#DC2626"/>
+<rect x="235" y="543" width="186" height="14" rx="3" fill="#0D9488"/>
+<text x="483" y="546" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="700" fill="#0F172A">80 -&gt; 62 (-22.5%)</text>
+<text x="46" y="585" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#1E293B">Viet. NFD (NFC norm=true)</text>
+<text x="46" y="600" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#64748B">chunks: 15 -&gt; 15</text>
+<rect x="235" y="572" width="57" height="14" rx="3" fill="#DC2626"/>
+<rect x="235" y="589" width="57" height="14" rx="3" fill="#0D9488"/>
+<text x="300" y="592" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="700" fill="#0F172A">19 -&gt; 19 (0.0%)</text>
+<text x="46" y="631" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#1E293B">Devanagari (9 words, 56 ch)</text>
+<text x="46" y="646" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#64748B">chunks: 27 -&gt; 10</text>
+<rect x="235" y="618" width="168" height="14" rx="3" fill="#DC2626"/>
+<rect x="235" y="635" width="168" height="14" rx="3" fill="#0D9488"/>
+<text x="411" y="638" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="700" fill="#0F172A">56 -&gt; 56 (0.0%)</text>
+<text x="46" y="677" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#1E293B">CJK Control (14 words, 31 ch)</text>
+<text x="46" y="692" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#64748B">chunks: 2 -&gt; 2</text>
+<rect x="235" y="664" width="66" height="14" rx="3" fill="#DC2626"/>
+<rect x="235" y="681" width="66" height="14" rx="3" fill="#0D9488"/>
+<text x="309" y="684" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="700" fill="#0F172A">22 -&gt; 22 (0.0%)</text>
+<text x="46" y="723" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#1E293B">Latin Control (11 words, 91 ch)</text>
+<text x="46" y="738" font-family="DejaVu Sans Mono, monospace" font-size="9.5" fill="#64748B">chunks: 13 -&gt; 13</text>
+<rect x="235" y="710" width="42" height="14" rx="3" fill="#DC2626"/>
+<rect x="235" y="727" width="42" height="14" rx="3" fill="#0D9488"/>
+<text x="285" y="730" font-family="DejaVu Sans Mono, monospace" font-size="10.5" font-weight="700" fill="#0F172A">14 -&gt; 14 (0.0%)</text>
+<text x="46" y="768" font-family="DejaVu Sans, sans-serif" font-size="10" fill="#475569">Note: Without NFC normalizer (Llama-3.1, OLMo-2, SmolLM2), Viet. NFD chunks also drop 33-37 -&gt; 15.</text>
+<rect x="644" y="414" width="608" height="372" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="662" y="438" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Panel B2: Cross-Family Thai Sentence Fertility (60 chars / 14 words)</text>
+<text x="662" y="456" font-family="DejaVu Sans, sans-serif" font-size="11" fill="#475569">Baseline token count on canonical Thai sentence (lower = better compression).</text>
+<text x="662" y="485" font-family="DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">Typhoon-2.1-Gemma3-4B</text>
+<rect x="850" y="474" width="29" height="16" rx="3" fill="#16A34A"/>
+<text x="885" y="486" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" fill="#0F172A">15 tok (1.07/word)</text>
+<text x="662" y="512" font-family="DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">DeepSeek-V3</text>
+<rect x="850" y="501" width="33" height="16" rx="3" fill="#0D9488"/>
+<text x="889" y="513" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" fill="#0F172A">17 tok (1.21/word)</text>
+<text x="662" y="539" font-family="DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">gpt-oss-20B (o200k)</text>
+<rect x="850" y="528" width="35" height="16" rx="3" fill="#0284C7"/>
+<text x="891" y="540" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" fill="#0F172A">18 tok (1.29/word)</text>
+<text x="662" y="566" font-family="DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">Llama-3.1-8B-Instruct</text>
+<rect x="850" y="555" width="47" height="16" rx="3" fill="#D97706"/>
+<text x="903" y="567" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" fill="#0F172A">24 tok (1.71/word)</text>
+<text x="662" y="593" font-family="DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">Mistral-Nemo-2407 (Tekken)</text>
+<rect x="850" y="582" width="49" height="16" rx="3" fill="#0284C7"/>
+<text x="905" y="594" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" fill="#0F172A">25 tok (1.79/word)</text>
+<text x="662" y="620" font-family="DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">Qwen2.5-3B-Instruct</text>
+<rect x="850" y="609" width="51" height="16" rx="3" fill="#DC2626"/>
+<text x="907" y="621" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" fill="#0F172A">26 tok (12* fixed)</text>
+<text x="662" y="647" font-family="DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">OLMo-2-0425-1B</text>
+<rect x="850" y="636" width="116" height="16" rx="3" fill="#D97706"/>
+<text x="972" y="648" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" fill="#0F172A">59 tok (4.21/word)</text>
+<text x="662" y="674" font-family="DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">Mistral-7B-v0.3</text>
+<rect x="850" y="663" width="120" height="16" rx="3" fill="#16A34A"/>
+<text x="976" y="675" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" fill="#0F172A">61 tok (4.36/word)</text>
+<text x="662" y="701" font-family="DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">OLMoE-1B-7B-0924</text>
+<rect x="850" y="690" width="125" height="16" rx="3" fill="#7C3AED"/>
+<text x="981" y="702" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" fill="#0F172A">64 tok (4.57/word)</text>
+<text x="662" y="728" font-family="DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">SmolLM2-1.7B-Instruct</text>
+<rect x="850" y="717" width="227" height="16" rx="3" fill="#7C3AED"/>
+<text x="1083" y="729" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" fill="#0F172A">116 tok (8.29/word)</text>
+<text x="662" y="755" font-family="DejaVu Sans, sans-serif" font-size="10.5" font-weight="600" fill="#1E293B">GPT-2</text>
+<rect x="850" y="744" width="235" height="16" rx="3" fill="#7C3AED"/>
+<text x="1091" y="756" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" fill="#0F172A">120 tok (8.57/word)</text>
+<text x="28" y="805" font-family="DejaVu Sans, sans-serif" font-size="10.5" fill="#64748B">*Qwen2.5 counterfactual (12 tokens) preserves model.merges intact; Llama-3.1 lacks merged Thai words because it trained blind. Generated in Pure Rust.</text>
+</svg>

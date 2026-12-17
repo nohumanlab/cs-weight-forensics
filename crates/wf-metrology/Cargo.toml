@@ -1,0 +1,11 @@
+[package]
+name = "wf-metrology"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Zero-dependency fixed-point metrology scales, SafeTensors safety caps, and generic secret/path boundary redaction for CS-WeightForensics"
+
+[lints]
+workspace = true

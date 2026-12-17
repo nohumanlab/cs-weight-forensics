@@ -1,0 +1,212 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{warnred}{RGB}{153,27,27}
+\definecolor{slateink}{RGB}{15,23,42}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+
+% Generated from paper/raw-cross-script-results.json by cs-wf-ctscan --example render_paper_figures
+\input{metrics}
+
+\title{\textbf{The \texttt{\textbackslash p\{M\}} Blind Spot: How a Single Missing Unicode Class Severs Combining-Mark Vocabularies Across Open-Weight LLMs}}
+\author{Pond\\
+NoHuman Lab\\
+\texttt{hello@nohumanlab.com} $\cdot$ \url{https://nohumanlab.com} $\cdot$ \url{https://github.com/nohumanlab/cs-weight-forensics}}
+\date{December 15, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Under-trained vocabulary rows in large language models (LLMs) are often attributed to rare token frequency or post-training domain shifts. In this work, we uncover a deterministic, structural failure mode across widely deployed Byte-Level Byte-Pair Encoding (BPE) tokenizers: omitting Unicode nonspacing combining marks (\texttt{\textbackslash p\{M\}}) from the pre-tokenizer regular expression (\texttt{\textbackslash p\{L\}+} rather than \texttt{[\textbackslash p\{L\}\textbackslash p\{M\}]+}). Using a zero-GPU, Pure-Rust BPE reachability and weight-forensics engine (\texttt{cs-weight-forensics}), we audit 14 pinned open-weight HuggingFace tokenizers across 11 Unicode script sets (\$0.00 GPU spend) and integrate exact SafeTensors embedding-space measurements across 5 Thai-audited checkpoints (within an 8-model, 24.42B-parameter, 48.85~GB weight audit). Across the \QwenVocabRows-token Qwen family (\texttt{Qwen2.5-3B-Instruct}, \texttt{Qwen3-4B}, \texttt{SeaLLMs-v3-1.5B-Chat}, and \texttt{DeepSeek-R1-Distill-Qwen-1.5B}), 100\% of Thai tokens (\texttt{\QwenThaiTot/\QwenThaiTot}) possess valid BPE merge rules, yet \texttt{\QwenThaiSplit} multi-mark words (\texttt{\QwenThaiSplitPct}, plus \texttt{1} partial UTF-8 token \texttt{ID \PartialUtfId} totaling \texttt{\QwenThaiUnr} or \texttt{\QwenThaiUnrPct}) are mathematically unreachable because \texttt{pre\_tokenizer.Split} severs consonants (\texttt{\textbackslash p\{L\}}) from vowels and tone marks (\texttt{\textbackslash p\{M\}}) before merges execute. In \texttt{Qwen2.5-3B} and \texttt{Qwen3-4B}, those \texttt{\QwenThaiUnr} unreachable IDs match the \texttt{\QwenThaiUnr} collinear dead-sink embedding rows ($\cos \ge \DeadSinkCos$) 1:1, while \texttt{SeaLLMs-v3} (\texttt{1,585} dead) and \texttt{DeepSeek-R1-Distill} (\texttt{1,614} dead) expose at least \texttt{6} and \texttt{35} additional \emph{Reachable-but-Untrained} embeddings. Conversely, native blind-trained \texttt{Llama-3.1-8B} bakes cross-boundary corruptions directly into its merge table, and \texttt{Mistral-Nemo-2407} / \texttt{DeepSeek-V3} exhibit partial UTF-8 byte fragments (\texttt{45.73\%} and \texttt{54.10\%} in Myanmar) despite \texttt{0} regex splits. Counterfactual \texttt{--simulate-pm-fix} recovers \texttt{\QwenThaiSplit} Thai and \texttt{73/75} Arabic tokens in Qwen, cutting sentence fertility by \texttt{\QwenThaiFertRed} and \texttt{\QwenArabicFertRed}, respectively; however, we prove that hot-patching \texttt{\textbackslash p\{M\}} onto already-trained checkpoints is unsafe because it routes inference directly into collapsed dead-sink rows.
+\end{abstract}
+
+\section{Introduction}
+Subword vocabularies determine both computational efficiency and representation fidelity in multilingual LLMs \cite{sennrich2016neural,kudo2018sentencepiece}. While Land and Bartolo \cite{land2024fishing} documented glitch tokens caused by tokenizer--corpus mismatches, less attention has been paid to how deterministic regex boundaries inside \texttt{tokenizer.json} silently amputate entire classes of natural-language tokens even when BPE merge rules are complete and target-language fine-tuning is applied.
+
+We isolate the \textbf{\texttt{\textbackslash p\{M\}} Blind Spot}: GPT-style \texttt{cl100k} pre-tokenization expressions such as \texttt{[\textasciicircum\textbackslash r\textbackslash n\textbackslash p\{L\}\textbackslash p\{N\}]?\textbackslash p\{L\}+} treat Unicode letters (\texttt{\textbackslash p\{L\}}) as contiguous words while excluding Unicode combining marks (\texttt{\textbackslash p\{M\}}). In Latin-script English, \texttt{\textbackslash p\{M\}} rarely appears after NFC normalization; in abugidas and diacritic-marked scripts (Thai, Lao, Khmer, Myanmar, Devanagari, Bengali, Tamil, vocalized Arabic, and NFD Vietnamese), every vowel sign, tone mark, virama, or harakat belongs to \texttt{\textbackslash p\{M\}} \cite{unicode15}. Before BPE merges execute, \texttt{pre\_tokenizer.Split} breaks single words at every consonant-to-mark boundary, pushing orphaned marks into punctuation spans or gluing them onto subsequent consonants.
+
+This paper makes four empirical and engineering contributions:
+\begin{enumerate}
+    \item \textbf{Cross-Script Reachability Audit (14 Models $\times$ 11 Scripts):} We open a Pure-Rust, zero-unsafe audit pipeline (\texttt{script-xray}) and classify 14 pinned HuggingFace tokenizers across 6 pre-tokenizer regimes, isolating regex-split severance (\texttt{UnreachablePreTokenizerSplit}) from incomplete multi-byte UTF-8 fragments (\texttt{UnreachableIncompleteUtf8}) and merge shadowing (\texttt{UnreachableMergeShadowed}).
+    \item \textbf{Joint Tokenizer $\times$ Weight-Space \texttt{2$\times$2} Proof (5 Checkpoints):} Linking \texttt{script-xray} with SafeTensors embedding norms and collinear sink clustering ($\cos \ge \DeadSinkCos$) proves an exact \texttt{\QwenThaiActive{} / \QwenThaiUnr} active/dead partition in \texttt{Qwen2.5-3B} and \texttt{Qwen3-4B}, while bounding \emph{Reachable-but-Untrained} collapse in \texttt{SeaLLMs-v3-1.5B} ($\ge 6$) and \texttt{DeepSeek-R1-Distill-1.5B} ($\ge 35$) against zero-dead \texttt{Typhoon-2.1-Gemma3-4B} (\texttt{\TyphoonThaiAct/\TyphoonThaiAct} active).
+    \item \textbf{Counterfactual Patching \& Safety Boundary:} Using \texttt{--simulate-pm-fix}, we measure exact vocabulary recovery (\texttt{+\QwenThaiSplit} Thai, \texttt{+73} Arabic) and sentence fertility reductions (\texttt{-\QwenThaiFertRed} Thai, \texttt{-\QwenArabicFertRed} Arabic), while proving why hot-patching \texttt{pre\_tokenizer.Split} on shipped checkpoints without retraining is unsafe.
+    \item \textbf{Air-Gapped Weight Sanitization:} Across our 8-model (\texttt{24.42B} parameters, \texttt{48.85~GB}) weight-hygiene cohort, we demonstrate bounded-memory (\texttt{< 300 MiB} RSS) verification, \texttt{\OlmoeVramPct} MoE expert VRAM tiering on \texttt{OLMoE-1B-7B}, and zero-active-drift dead-row scrubbing (\texttt{0.0} active logit diff, $\mathrm{KL} = 3.235 \times 10^{-12}$, Hybrid \texttt{Ed25519+ML-DSA-65}) via \texttt{WeightSeal Tier A1} on \texttt{OLMo-2-0425-1B}.
+\end{enumerate}
+
+\section{Background and Related Work}
+\paragraph{Subword Tokenization and Regex Pre-Tokenizers.}
+BPE \cite{sennrich2016neural} iteratively merges adjacent symbol pairs according to learned frequency ranks. GPT-2 \cite{radford2019language} introduced byte-level BPE over a regex pre-tokenizer to prevent cross-category merges, whereas SentencePiece \cite{kudo2018sentencepiece} encodes raw UTF-8 streams with a space-marker metaspace (\texttt{U+2581}) without regex word-class splitting. Later tokenizers (\texttt{cl100k}, Llama-3 \cite{dubey2024llama3}, Qwen2.5 \cite{qwen2024qwen25}) adopted regex classes using \texttt{\textbackslash p\{L\}} and \texttt{\textbackslash p\{N\}}, whereas \texttt{o200k} and DeepSeek-V3 \cite{deepseekai2024deepseekv3} explicitly added \texttt{\textbackslash p\{M\}} to letter classes.
+
+\paragraph{Under-Trained Tokens and Spectral Weight Forensics.}
+Land and Bartolo \cite{land2024fishing} showed that unreachable or corpus-absent BPE tokens remain near initialization vectors and cause generation failures. Separately, Heavy-Tailed Self-Regularization (HTSR) \cite{martin2021implicit} characterizes layer training health via power-law exponents $\alpha$ of singular value spectra. Our work bridges regex reachability and embedding-space forensics at \texttt{O(1)} host memory.
+
+\section{Methodology}
+\subsection{Pure-Rust Reachability Pipeline (\texttt{script-xray})}
+All measurements run offline on CPU (\texttt{\$0.00} cloud spend) in Pure Rust (\texttt{\#![forbid(unsafe\_code)]}, zero Python or shell helpers in the analysis engine, \texttt{O\_NOFOLLOW} file opens). For each pinned \texttt{tokenizer.json}, \texttt{cs-wf-ctscan} parses \texttt{normalizer} (Unicode 15.0 NFC \cite{unicode15}, string replacements), \texttt{pre\_tokenizer} (\texttt{Split}, \texttt{ByteLevel}, \texttt{Digits}, \texttt{Metaspace}), \texttt{model.vocab}, ordered \texttt{model.merges} (supporting both \texttt{"a b"} strings and \texttt{["a","b"]} pair arrays), \texttt{ignore\_merges}, \texttt{byte\_fallback}, and \texttt{decoder}.
+
+Each non-special vocabulary token $t$ with ID $i$ is decoded into UTF-8 (returning \texttt{UnreachableIncompleteUtf8} if raw bytes form invalid UTF-8) and traced through the full normalization $\to$ pre-tokenization $\to$ greedy rank-ordered BPE pipeline:
+\begin{enumerate}
+    \item \textbf{\texttt{DirectlyReachable}:} Standard tokenization of $t$'s decoded string emits $[i]$ (or mid-word metaspace equivalence holds without a leading \texttt{U+2581}).
+    \item \textbf{\texttt{UnreachablePreTokenizerSplit}:} Normalization plus \texttt{pre\_tokenizer} cuts $t$'s string into $k > 1$ chunks, preventing cross-chunk merges.
+    \item \textbf{\texttt{UnreachableMergeShadowed}:} A single chunk fails to emit $[i]$ because a lower-rank merge wins first, even though $i$ is derivable from atomic symbols.
+    \item \textbf{\texttt{UnreachableNoMergeRule}:} No valid BPE derivation tree produces $t$.
+\end{enumerate}
+
+\subsection{Cross-Script Registry and Counterfactual Simulation}
+We audit 11 Unicode script buckets spanning 8 combining-mark scripts (Thai \texttt{U+0E00..0E7F}, Lao \texttt{U+0E80..0EFF}, Khmer \texttt{U+1780..17FF}, Myanmar \texttt{U+1000..109F}, Devanagari \texttt{U+0900..097F}, Bengali \texttt{U+0980..09FF}, Tamil \texttt{U+0B80..0BFF}, Arabic \texttt{U+0600..06FF}), a diacritic NFC/NFD contrast (Vietnamese), and two zero-\texttt{\textbackslash p\{M\}} negative controls (CJK Han \texttt{U+4E00..9FFF}, Latin ASCII). With \texttt{--simulate-pm-fix}, \texttt{\textbackslash p\{L\}} expands to \texttt{[\textbackslash p\{L\}\textbackslash p\{M\}]} (and excludes \texttt{\textbackslash p\{M\}} from trailing punctuation catch-all terms) while holding \texttt{model.vocab} and \texttt{model.merges} constant. Fertility is evaluated on 12 deterministic sentences (including parallel NFC and NFD Vietnamese).
+
+\subsection{Joint Weight-Space Dead-Sink Detection}
+For the 5 checkpoints with full \texttt{.safetensors} weight audits from our companion hygiene study, \texttt{thai-xray} streams \texttt{embed\_tokens.weight} in bounded $\le 16$~MiB slabs (\texttt{82.70\%--98.51\%} I/O skip) and marks a row dead if it clusters ($\cos \ge \DeadSinkCos$) with the unmapped/tail sink direction alongside flattened $L_2$ norms relative to the active reference median.
+
+\section{Cross-Script Audit Across 14 Models}
+Figure~\ref{fig:heatmap} and Table~\ref{tab:14models} summarize all 14 pinned tokenizers \cite{hf_open_weight_tokenizers_2026}. Six structural regimes emerge:
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_cross_script_heatmap.pdf}
+    \caption{Cross-script vocabulary unreachability (\%) across 14 open-weight LLM tokenizers and 11 Unicode script sets. Red/amber cells denote pre-tokenizer \texttt{\textbackslash p\{M\}}-split severance (\texttt{S:count}); blue-tinted cells denote incomplete UTF-8 fragments (\texttt{U:count}) under \texttt{\textbackslash p\{M\}}-aware or small-$N$ vocabularies.}
+    \label{fig:heatmap}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Selected cross-script reachability and counterfactual \texttt{--simulate-pm-fix} fertility results across all 14 pinned open-weight tokenizers (\texttt{\$0.00} GPU). \texttt{Split}: \texttt{UnreachablePreTokenizerSplit}; \texttt{Unr.}: total unreachable tokens (including \texttt{IncompleteUtf8}).}
+\label{tab:14models}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Model & Lineage Class & Vocab & Thai Split/Tot (Unr.) & Arabic Split/Tot & Thai Fert. & Arabic Fert. & VN NFD Chunks \\
+\midrule
+\texttt{Qwen2.5-3B-Instruct} & \texttt{cl100k\_blind\_vocab} & 151,665 & \QwenThaiSplit{} / \QwenThaiTot{} (\QwenThaiUnr) & 75 / 3,635 & 26 $\to$ 12 (-53.8\%) & 80 $\to$ 62 (-22.5\%) & 15 $\to$ 15 (NFC) \\
+\texttt{Qwen3-4B} & \texttt{cl100k\_blind\_vocab} & 151,669 & \QwenThaiSplit{} / \QwenThaiTot{} (\QwenThaiUnr) & 75 / 3,635 & 26 $\to$ 12 (-53.8\%) & 80 $\to$ 62 (-22.5\%) & 15 $\to$ 15 (NFC) \\
+\texttt{SeaLLMs-v3-1.5B} & \texttt{cl100k\_blind\_vocab} & 151,646 & \QwenThaiSplit{} / \QwenThaiTot{} (\QwenThaiUnr) & 75 / 3,635 & 26 $\to$ 12 (-53.8\%) & 80 $\to$ 62 (-22.5\%) & 15 $\to$ 15 (NFC) \\
+\texttt{DeepSeek-R1-Distill} & \texttt{cl100k\_blind\_vocab} & 151,665 & \QwenThaiSplit{} / \QwenThaiTot{} (\QwenThaiUnr) & 75 / 3,635 & 26 $\to$ 12 (-53.8\%) & 80 $\to$ 62 (-22.5\%) & 15 $\to$ 15 (NFC) \\
+\midrule
+\texttt{Llama-3.1-8B-Instruct} & \texttt{cl100k\_blind\_native} & 128,256 & 0 / 1,394 (3) & 0 / 3,787 & 24 $\to$ 24 (0.0\%) & 59 $\to$ 59 (0.0\%) & 33 $\to$ 15 \\
+\texttt{OLMo-2-0425-1B} & \texttt{cl100k\_blind\_native} & 100,278 & 0 / 58 (0) & 0 / 104 & 59 $\to$ 59 (0.0\%) & 83 $\to$ 83 (0.0\%) & 33 $\to$ 15 \\
+\midrule
+\texttt{GPT-2} & \texttt{gpt2\_blind\_sparse} & 50,257 & 0 / 0 (0) & 0 / 22 & 120 $\to$ 120 & 109 $\to$ 109 & 37 $\to$ 15 \\
+\texttt{OLMoE-1B-7B-0924} & \texttt{gpt2\_blind\_sparse} & 50,281 & 0 / 30 (2) & 0 / 92 & 64 $\to$ 64 & 111 $\to$ 111 & 15 $\to$ 15 (NFC) \\
+\texttt{SmolLM2-1.7B} & \texttt{gpt2\_blind\_sparse} & 49,152 & 0 / 2 (0) & 0 / 32 & 116 $\to$ 116 & 94 $\to$ 94 & 37 $\to$ 15 \\
+\midrule
+\texttt{gpt-oss-20B} & \texttt{o200k\_pm\_aware} & 200,019 & 0 / 1,561 (16) & 0 / 8,044 & 18 (native) & 63 (native) & 15 (native) \\
+\texttt{Mistral-Nemo-2407} & \texttt{o200k\_pm\_aware} & 131,072 & 0 / 567 (4) & 0 / 9,444 & 25 (native) & 53 (native) & 15 (native) \\
+\texttt{DeepSeek-V3} & \texttt{deepseek\_v3\_pm\_aware} & 128,815 & 0 / 1,267 (20) & 0 / 3,190 & 17 (native) & 58 (native) & 15 (native) \\
+\midrule
+\texttt{Typhoon-2.1-Gemma3} & \texttt{sp\_metaspace} & 262,145 & 0 / \TyphoonThaiAct{} (0) & 0 / 8,300 & 15 (native) & 53 (native) & 1 (native) \\
+\texttt{Mistral-7B-v0.3} & \texttt{sp\_metaspace} & 32,768 & 0 / 57 (0) & 0 / 70 & 61 (native) & 88 (native) & 1 (native) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{1. Mismatched \texttt{cl100k\_blind} Vocabularies (Qwen Family).}
+All four Qwen-family models share byte-identical \texttt{model.vocab} (\texttt{sha256: e5777b24...}, \texttt{151,643} core entries), canonical \texttt{model.merges} (\texttt{\QwenMerges} rules, \texttt{33ac6214...}), and \texttt{normalizer+pre\_tokenizer+decoder} pipeline (\texttt{2bf6e8de...}), even though \texttt{Qwen3-4B} encodes merges as \texttt{pair\_array} while the others use \texttt{legacy\_string}. Because the BPE merge graph contains multi-mark Thai words (e.g., rank \texttt{123,572} merges \texttt{U+0E17} + \texttt{U+0E35 U+0E48} into \texttt{ID \UnlockIdOne}), bypassing the regex gives \texttt{\QwenThaiTot/\QwenThaiTot} (\texttt{100\%}) merge derivability. Yet the shipped \texttt{Split} regex severs \texttt{\QwenThaiSplit/\QwenThaiTot} Thai tokens and \texttt{75/3,635} vocalized Arabic tokens (\texttt{2.09\%} total unreachable with \texttt{1} partial UTF-8 token), plus \texttt{1} CJK variation-selector token (\texttt{ID 119349}, \texttt{U+73CA U+E0101}) and \texttt{1} Devanagari / \texttt{1} Bengali NFC-exclusion entry (\texttt{ID 149312} \texttt{U+095F}, \texttt{ID 149527} \texttt{U+09DF}, which decompose under Qwen's \texttt{NFC} normalizer).
+
+\paragraph{2. Native-Blind \texttt{cl100k} Training (\texttt{Llama-3.1-8B}, \texttt{OLMo-2-1B}).}
+Unlike Qwen, \texttt{Llama-3.1-8B-Instruct} (\texttt{ignore\_merges=true}) trained its BPE table directly under the \texttt{\textbackslash p\{M\}}-blind regex. Consequently, it reports \texttt{split=0} across scripts not because its regex handles \texttt{\textbackslash p\{M\}}, but because its vocabulary never learned intact combining-mark words (\texttt{exact\_vocab\_token\_id = null} for Thai \texttt{IDs \UnlockIdOne/\UnlockIdTwo/\UnlockIdThree} equivalents). Instead, it learned cross-boundary corruptions gluing trailing marks onto the next consonant (e.g., Thai mark+consonant merges \texttt{112428}, \texttt{109001}, \texttt{106058}) or onto punctuation (Devanagari \texttt{U+0948 U+0902 U+0964} at \texttt{ID 101130}). Thus, applying \texttt{--simulate-pm-fix} to \texttt{Llama-3.1} leaves Thai at \texttt{24} tokens and slightly worsens Devanagari fertility from \texttt{27} to \texttt{28} tokens (\texttt{-3.70\%}) by detaching \texttt{U+0964}.
+
+\paragraph{3. Legacy \texttt{GPT-2} Blind vs.\ \texttt{\textbackslash p\{M\}}-Aware Regex vs.\ SentencePiece.}
+\texttt{GPT-2}, \texttt{OLMoE-1B-7B}, and \texttt{SmolLM2-1.7B} contain \texttt{0--30} Thai tokens and collapse to raw UTF-8 byte tokenization (\texttt{116--120} tokens on the 60-character Thai sentence; \texttt{186} tokens = \texttt{3.00} tokens/char on the 62-character Myanmar sentence). Modern \texttt{\textbackslash p\{M\}}-aware regexes (\texttt{gpt-oss-20B} \texttt{o200k}, \texttt{Mistral-Nemo-2407} Tekken, \texttt{DeepSeek-V3}) eliminate \texttt{PreTokenizerSplit} (\texttt{0} across all 11 scripts), though multi-byte BPE construction still leaves \texttt{IncompleteUtf8} vocabulary shards---most acutely \texttt{107/234} (\texttt{45.73\%}) Myanmar tokens in \texttt{Mistral-Nemo-2407} and \texttt{33/61} (\texttt{54.10\%}) in \texttt{DeepSeek-V3}. By contrast, \texttt{Typhoon-2.1-Gemma3-4B} (\texttt{SentencePiece/Metaspace}, \texttt{262,145} vocab) achieves \texttt{0.00\%} unreachability across all 10 non-Latin and CJK scripts and minimum fertility (\texttt{15} Thai, \texttt{12} Devanagari, \texttt{10} Bengali).
+
+\paragraph{4. Vietnamese NFC vs.\ NFD Diacritic Contrast.}
+When \texttt{NFC} normalization precedes pre-tokenization (\texttt{Qwen}, \texttt{OLMoE}), NFD Vietnamese folds back to precomposed \texttt{\textbackslash p\{L\}} glyphs (\texttt{15} chunks, identical NFC/NFD token counts). Without \texttt{NFC}, \texttt{\textbackslash p\{M\}}-blind tokenizers (\texttt{Llama-3.1}, \texttt{OLMo-2}, \texttt{GPT-2}, \texttt{SmolLM2}) shatter NFD Vietnamese from \texttt{15} chunks into \texttt{33--37} chunks (\texttt{18 $\to$ 52}, \texttt{36 $\to$ 66}, \texttt{52 $\to$ 75} tokens), whereas \texttt{\textbackslash p\{M\}}-aware regexes preserve \texttt{15} word chunks.
+
+\section{Joint Weight-Space Verification}
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig3_joint_2x2_weight_sink.pdf}
+    \caption{Joint \texttt{2$\times$2} tokenizer reachability $\times$ weight-space collinear dead-sink ($\cos \ge \DeadSinkCos$) verification across the 5 Thai-audited SafeTensors checkpoints from the companion weight-hygiene study, paired with \texttt{WeightSeal Tier A1} sanitization metrics.}
+    \label{fig:joint2x2}
+\end{figure*}
+
+Figure~\ref{fig:joint2x2} and Table~\ref{tab:2x2} pair \texttt{script-xray} with our SafeTensors embedding scans across the 5 Thai-audited checkpoints (we restrict weight-space claims strictly to these 5 models whose \texttt{.safetensors} tensors were scanned). In \texttt{Qwen2.5-3B} and \texttt{Qwen3-4B}, all \texttt{60/60} Thai entries below \texttt{ID \UnlockIdOne} and \texttt{932/2,511} entries at \texttt{ID $\ge \UnlockIdOne$} are reachable (\texttt{\QwenThaiActive} total), matching the \texttt{\QwenThaiActive} active embeddings and \texttt{\QwenThaiUnr} collinear tail-sink rows ($\cos \ge \DeadSinkCos$, norm \texttt{0.405} and \texttt{0.365} vs.\ reference \texttt{1.115} and \texttt{1.128}) 1:1.
+
+In \texttt{SeaLLMs-v3-1.5B-Chat} and \texttt{DeepSeek-R1-Distill-Qwen-1.5B}, which inherit identical \texttt{tokenizer.json} pipelines and merges, Thai active counts drop to \texttt{986} (\texttt{1,585} dead) and \texttt{957} (\texttt{1,614} dead). By the pigeonhole principle, because at most \texttt{\QwenThaiUnr} Thai tokens are unreachable under \texttt{tokenizer.json}, at least \texttt{6} (\texttt{SeaLLMs-v3}) and \texttt{35} (\texttt{DeepSeek-R1}) \emph{DirectlyReachable} Thai tokens have collapsed into the dead sink (\emph{Reachable-but-Untrained}). Moreover, even Southeast-Asian continued pre-training/SFT in \texttt{SeaLLMs-v3} could not activate any of the \texttt{\QwenThaiSplit} split tokens because \texttt{pre\_tokenizer.Split} blocked gradient routing to them during training.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Exact \texttt{2$\times$2} partition across 5 SafeTensors-audited checkpoints.}
+\label{tab:2x2}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Checkpoint & Total & Active & Dead Sink & Reach $\land$ Act & Reach $\land$ Dead \\
+\midrule
+\texttt{Typhoon-2.1-4B} & \TyphoonThaiAct & \TyphoonThaiAct & 0 & \TyphoonThaiAct & 0 \\
+\texttt{Qwen2.5-3B} & \QwenThaiTot & \QwenThaiActive & \QwenThaiUnr & \QwenThaiActive & 0 \\
+\texttt{Qwen3-4B} & \QwenThaiTot & \QwenThaiActive & \QwenThaiUnr & \QwenThaiActive & 0 \\
+\texttt{SeaLLMs-v3-1.5B} & \QwenThaiTot & 986 & 1,585 & 986 & $\ge 6$ \\
+\texttt{DS-R1-Distill-1.5B} & \QwenThaiTot & 957 & 1,614 & 957 & $\ge 35$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Counterfactual Patching and Safety}
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig2_pm_split_mechanism_and_fertility.pdf}
+    \caption{Panel A: Concrete Thai word traces through \texttt{pre\_tokenizer.Split} and BPE merges across 5 regimes. Panel B1: Qwen2.5 counterfactual \texttt{--simulate-pm-fix} sentence token reductions. Panel B2: Baseline Thai sentence fertility across 11 representative models.}
+    \label{fig:mech}
+\end{figure*}
+
+As shown in Figure~\ref{fig:mech}, expanding \texttt{\textbackslash p\{L\}} to \texttt{[\textbackslash p\{L\}\textbackslash p\{M\}]} in Qwen's pre-tokenizer recovers \texttt{\QwenThaiSplit/\QwenThaiSplit} split Thai tokens (lowering unreachability from \texttt{\QwenThaiUnrPct} to \texttt{0.04\%}) and \texttt{73/75} split Arabic tokens (\texttt{2.09\% $\to$ 0.08\%}), reducing canonical Thai fertility from \texttt{26} to \texttt{12} tokens (\texttt{-\QwenThaiFertRed}, chunks \texttt{13 $\to$ 1}) and vocalized Arabic fertility from \texttt{80} to \texttt{62} tokens (\texttt{-\QwenArabicFertRed}, chunks \texttt{49 $\to$ 9}) while leaving zero-\texttt{\textbackslash p\{M\}} controls (CJK \texttt{22}, Latin \texttt{14}) untouched.
+
+\paragraph{Mandatory Safety Warning.}
+\emph{Hot-patching \texttt{\textbackslash p\{M\}} into \texttt{pre\_tokenizer.Split} on an already-trained checkpoint without retraining is unsafe.} On \texttt{Qwen2.5-3B} and \texttt{Qwen3-4B}, restoring whole-word chunks immediately emits dead-sink IDs such as \texttt{\UnlockIdOne}, \texttt{\UnlockIdTwo}, and \texttt{\UnlockIdThree}, whose embedding and output-head rows sit in the uncalibrated collinear tail cluster ($\cos \ge \DeadSinkCos$). Therefore, \texttt{script-xray} must serve as a \textbf{pre-training tokenizer gate}, whereas shipped checkpoints require post-training dead-row hygiene.
+
+\section{Weight Sanitization and Hygiene}
+Across the full 8-model SafeTensors cohort (\texttt{24.42B} parameters, \texttt{48.85~GB}, Peak RSS \texttt{43.50--299.67~MiB}), \texttt{cs-weight-forensics} provides three complementary hygiene capabilities:
+(1) pre-ingest safety gating (\texttt{audit-safety}) detecting MLP/attention row-norm outliers up to \texttt{111.94x} in \texttt{Qwen2.5-3B} and \texttt{52.00x} in \texttt{OLMoE-1B-7B} with zero pickles or \texttt{NaN}s;
+(2) offline MoE tier planning (\texttt{moe-audit}) partitioning \texttt{1,024} experts (\texttt{12.88~GB}) in \texttt{OLMoE-1B-7B-0924} into \texttt{46} hot HBM experts (\texttt{578.81~MB}) and \texttt{978} host-RAM warm experts (\texttt{12.31~GB}, \texttt{\OlmoeVramBps~bps} / \texttt{\OlmoeVramPct} VRAM reduction at \texttt{299.67~MiB} RSS); and
+(3) air-gapped clean-room sanitization (\texttt{WeightSeal Enterprise Tier A1}) validated on \texttt{OLMo-2-0425-1B} (\texttt{2.97~GB}), where Dual-Witness partitioning flagged \texttt{29} candidate rows, scrubbed \texttt{18} confirmed dead rows via \texttt{ChaCha20}, preserved \texttt{11} ambiguous rows in $\mathcal{V}_{\text{active}}$, and achieved \texttt{0.0} active logit diff, softmax $\mathrm{KL} = 3.235 \times 10^{-12}$, and \texttt{10,000~bps} top-1 agreement under a signed Hybrid \texttt{Ed25519 + ML-DSA-65} certificate.
+
+\section{Limitations and Reproducibility}
+First, 9 of the 14 models were audited strictly via pinned \texttt{tokenizer.json} files (\texttt{\$0.00} GPU) without downloading \texttt{.safetensors}; weight-space dead-sink counts are reported exclusively for the 5 Thai-scanned checkpoints. Second, \texttt{--simulate-pm-fix} models regex behavior holding \texttt{model.merges} fixed and does not simulate full re-training of BPE merges. All datasets, pinned HF revision SHAs, Pure-Rust SVG rendering commands, and SHA-256 checksums are archived in \texttt{paper/raw-cross-script-results.json} and \texttt{paper/ARTIFACT-REPRODUCE.md}.
+
+\paragraph*{Acknowledgments.}
+The author acknowledges AI-assisted code-verification and documentation tooling used during preparation of the open-source Rust repository and tables. All scientific claims, experimental designs, and verification sign-offs remain solely the responsibility of the author.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\appendix
+\section{Pinned 14-Model Provenance}
+Table~\ref{tab:pins} lists exact HuggingFace repository identifiers, commit SHA-1 prefixes, and \texttt{tokenizer.json} SHA-256 prefixes for all 14 audited models; full 40-hex and 64-hex digests reside in \texttt{paper/raw-cross-script-results.json}.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Pinned HuggingFace revisions and \texttt{tokenizer.json} digests across all 14 models.}
+\label{tab:pins}
+\begin{tabular}{@{}llllr@{}}
+\toprule
+Slug & HuggingFace Repository & Commit SHA-1 & \texttt{tokenizer.json} SHA-256 & Merges \\
+\midrule
+\texttt{qwen2.5-3b-instruct} & \texttt{Qwen/Qwen2.5-3B-Instruct} & \texttt{aa8e72537993} & \texttt{c0382117ea329cdf} & \QwenMerges \\
+\texttt{qwen3-4b} & \texttt{Qwen/Qwen3-4B} & \texttt{1cfa9a720891} & \texttt{aeb13307a71acd8f} & \QwenMerges \\
+\texttt{seallms-v3-1.5b-chat} & \texttt{SeaLLMs/SeaLLMs-v3-1.5B-Chat} & \texttt{560ccd5b2939} & \texttt{250cd9ded45fd75c} & \QwenMerges \\
+\texttt{deepseek-r1-distill-qwen-1.5b} & \texttt{deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B} & \texttt{ad9f0ae0864d} & \texttt{88145e3c3249adc2} & \QwenMerges \\
+\texttt{llama-3.1-8b-unsloth} & \texttt{unsloth/Meta-Llama-3.1-8B-Instruct} & \texttt{a2856192dd7c} & \texttt{6b9e4e7fb171f92f} & 280,147 \\
+\texttt{olmo-2-0425-1b-instruct} & \texttt{allenai/OLMo-2-0425-1B-Instruct} & \texttt{48d788eca847} & \texttt{73fd5254624f39a8} & 100,000 \\
+\texttt{gpt2} & \texttt{openai-community/gpt2} & \texttt{607a30d783df} & \texttt{8414cab924d8b9b3} & 50,000 \\
+\texttt{olmoe-1b-7b} & \texttt{allenai/OLMoE-1B-7B-0924-Instruct} & \texttt{7f1c97f440f0} & \texttt{b1fb1517c84c6d51} & 50,009 \\
+\texttt{smollm2-1.7b-instruct} & \texttt{HuggingFaceTB/SmolLM2-1.7B-Instruct} & \texttt{31b70e2e869a} & \texttt{9ca9acddb6525a19} & 48,900 \\
+\texttt{gpt-oss-20b} & \texttt{openai/gpt-oss-20b} & \texttt{6cee5e81ee83} & \texttt{0614fe83cadab421} & 446,189 \\
+\texttt{mistral-nemo-instruct-2407} & \texttt{mistralai/Mistral-Nemo-Instruct-2407} & \texttt{04d8a90549d2} & \texttt{e11c71726323d33d} & 269,443 \\
+\texttt{deepseek-v3} & \texttt{deepseek-ai/DeepSeek-V3} & \texttt{e815299b0bcb} & \texttt{621ac2e32d0dba65} & 127,741 \\
+\texttt{typhoon2.1-gemma3-4b} & \texttt{scb10x/typhoon2.1-gemma3-4b} & \texttt{449413dcc824} & \texttt{a872e3bb510a751b} & 514,906 \\
+\texttt{mistral-7b-v0.3} & \texttt{mistralai/Mistral-7B-v0.3} & \texttt{caa1feb0e54d} & \texttt{e553af6fff7d7ad7} & 58,980 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\end{document}

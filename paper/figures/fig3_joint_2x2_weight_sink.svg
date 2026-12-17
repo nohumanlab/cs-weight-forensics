@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="620" viewBox="0 0 1280 620">
+<rect width="1280" height="620" fill="#FFFFFF"/>
+<text x="28" y="34" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#0F172A">Figure 3: Joint 2x2 Tokenizer Reachability x Embedding Weight-Space Dead-Sink Proof (5 Audited Models)</text>
+<text x="28" y="56" font-family="DejaVu Sans, sans-serif" font-size="12" fill="#475569">Links p5/p5b SafeTensors embedding row norms &amp; collinear sink clustering (cos &gt;= 0.985) with Pure-Rust tokenizer reachability across 5 Thai checkpoints.</text>
+<rect x="28" y="76" width="720" height="438" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="46" y="100" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Panel A: Thai Token Partition (Reachable vs Pre-Tokenizer Split vs Fine-Tune Collapse)</text>
+<text x="46" y="143" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#0F172A">typhoon2.1-gemma3-4b</text>
+<text x="46" y="160" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Total: 2177 | Reach: 2177 | Active: 2177</text>
+<rect x="250" y="132" width="385" height="28" rx="3" fill="#16A34A"/>
+<text x="442" y="150" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="700" fill="#FFFFFF">2177</text>
+<text x="250" y="175" font-family="DejaVu Sans, sans-serif" font-size="10" fill="#334155">0 dead rows; 100% active &amp; reachable</text>
+<text x="46" y="213" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#0F172A">qwen2.5-3b-instruct</text>
+<text x="46" y="230" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Total: 2571 | Reach: 992 | Active: 992</text>
+<rect x="250" y="202" width="176" height="28" rx="3" fill="#16A34A"/>
+<text x="338" y="220" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="700" fill="#FFFFFF">992</text>
+<rect x="426" y="202" width="279" height="28" rx="3" fill="#DC2626"/>
+<text x="565" y="220" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="700" fill="#FFFFFF">1579 (split=1578+utf8=1)</text>
+<text x="250" y="245" font-family="DejaVu Sans, sans-serif" font-size="10" fill="#334155">Exact 1:1 match: 1579 dead == 1578 split + 1 partial UTF-8</text>
+<text x="46" y="283" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#0F172A">qwen3-4b</text>
+<text x="46" y="300" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Total: 2571 | Reach: 992 | Active: 992</text>
+<rect x="250" y="272" width="176" height="28" rx="3" fill="#16A34A"/>
+<text x="338" y="290" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="700" fill="#FFFFFF">992</text>
+<rect x="426" y="272" width="279" height="28" rx="3" fill="#DC2626"/>
+<text x="565" y="290" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="700" fill="#FFFFFF">1579 (split=1578+utf8=1)</text>
+<text x="250" y="315" font-family="DejaVu Sans, sans-serif" font-size="10" fill="#334155">Exact 1:1 match: 1579 dead == 1578 split + 1 partial UTF-8</text>
+<text x="46" y="353" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#0F172A">seallms-v3-1.5b-chat</text>
+<text x="46" y="370" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Total: 2571 | Reach: 992 | Active: 986</text>
+<rect x="250" y="342" width="174" height="28" rx="3" fill="#16A34A"/>
+<text x="337" y="360" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="700" fill="#FFFFFF">986</text>
+<rect x="424" y="342" width="6" height="28" rx="0" fill="#F59E0B"/>
+<rect x="430" y="342" width="279" height="28" rx="3" fill="#DC2626"/>
+<text x="569" y="360" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="700" fill="#FFFFFF">1585 (split=1578+utf8=1)</text>
+<text x="250" y="385" font-family="DejaVu Sans, sans-serif" font-size="10" fill="#334155">Pigeonhole bound: &gt;= 6 Reachable-but-Untrained dead rows; &lt;= 1579 Unreachable</text>
+<text x="46" y="423" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#0F172A">deepseek-r1-distill-qwen-1.5b</text>
+<text x="46" y="440" font-family="DejaVu Sans Mono, monospace" font-size="10" fill="#475569">Total: 2571 | Reach: 992 | Active: 957</text>
+<rect x="250" y="412" width="169" height="28" rx="3" fill="#16A34A"/>
+<text x="334" y="430" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="700" fill="#FFFFFF">957</text>
+<rect x="419" y="412" width="6" height="28" rx="0" fill="#F59E0B"/>
+<rect x="425" y="412" width="279" height="28" rx="3" fill="#DC2626"/>
+<text x="564" y="430" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="700" fill="#FFFFFF">1614 (split=1578+utf8=1)</text>
+<text x="250" y="455" font-family="DejaVu Sans, sans-serif" font-size="10" fill="#334155">Pigeonhole bound: &gt;= 35 Reachable-but-Untrained dead rows; &lt;= 1579 Unreachable</text>
+<rect x="46" y="482" width="16" height="14" rx="3" fill="#16A34A"/>
+<text x="68" y="493" font-family="DejaVu Sans, sans-serif" font-size="10.5" fill="#0F172A">Active &amp; Reachable</text>
+<rect x="226" y="482" width="16" height="14" rx="3" fill="#F59E0B"/>
+<text x="248" y="493" font-family="DejaVu Sans, sans-serif" font-size="10.5" fill="#0F172A">Dead &amp; Reachable (&gt;= Bound)</text>
+<rect x="446" y="482" width="16" height="14" rx="3" fill="#DC2626"/>
+<text x="468" y="493" font-family="DejaVu Sans, sans-serif" font-size="10.5" fill="#0F172A">Dead-Sink &amp; Unreachable (\p{M}-Split)</text>
+<rect x="766" y="76" width="486" height="438" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+<text x="784" y="100" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="700" fill="#0F172A">Panel B: Embedding L2 Norm &amp; Collinear Sink</text>
+<text x="784" y="118" font-family="DejaVu Sans, sans-serif" font-size="10.5" fill="#475569">Ref median vs Active Thai vs Dead-Sink (cos &gt;= 0.985)</text>
+<text x="784" y="156" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">typhoon2.1-gemma3-4b</text>
+<rect x="928" y="138" width="144" height="10" rx="2" fill="#64748B"/>
+<text x="1078" y="146" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">ref 0.999</text>
+<rect x="928" y="151" width="144" height="10" rx="2" fill="#16A34A"/>
+<text x="1078" y="159" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#166534">act 0.998</text>
+<text x="928" y="172" font-family="DejaVu Sans Mono, monospace" font-size="9" font-weight="700" fill="#166534">0 dead sink rows</text>
+<text x="784" y="226" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">qwen2.5-3b-instruct</text>
+<rect x="928" y="208" width="161" height="10" rx="2" fill="#64748B"/>
+<text x="1095" y="216" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">ref 1.115</text>
+<rect x="928" y="221" width="150" height="10" rx="2" fill="#16A34A"/>
+<text x="1084" y="229" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#166534">act 1.038</text>
+<rect x="928" y="234" width="58" height="10" rx="2" fill="#DC2626"/>
+<text x="992" y="242" font-family="DejaVu Sans Mono, monospace" font-size="9" font-weight="700" fill="#991B1B">dead 0.405 (1579 rows)</text>
+<text x="784" y="296" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">qwen3-4b</text>
+<rect x="928" y="278" width="163" height="10" rx="2" fill="#64748B"/>
+<text x="1097" y="286" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">ref 1.128</text>
+<rect x="928" y="291" width="152" height="10" rx="2" fill="#16A34A"/>
+<text x="1086" y="299" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#166534">act 1.050</text>
+<rect x="928" y="304" width="53" height="10" rx="2" fill="#DC2626"/>
+<text x="987" y="312" font-family="DejaVu Sans Mono, monospace" font-size="9" font-weight="700" fill="#991B1B">dead 0.365 (1579 rows)</text>
+<text x="784" y="366" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">seallms-v3-1.5b-chat</text>
+<rect x="928" y="348" width="94" height="10" rx="2" fill="#64748B"/>
+<text x="1028" y="356" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">ref 0.652</text>
+<rect x="928" y="361" width="100" height="10" rx="2" fill="#16A34A"/>
+<text x="1034" y="369" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#166534">act 0.692</text>
+<rect x="928" y="374" width="61" height="10" rx="2" fill="#DC2626"/>
+<text x="995" y="382" font-family="DejaVu Sans Mono, monospace" font-size="9" font-weight="700" fill="#991B1B">dead 0.424 (1585 rows)</text>
+<text x="784" y="436" font-family="DejaVu Sans, sans-serif" font-size="11" font-weight="700" fill="#0F172A">deepseek-r1-distill-qwen-1.5b</text>
+<rect x="928" y="418" width="173" height="10" rx="2" fill="#64748B"/>
+<text x="1107" y="426" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#334155">ref 1.198</text>
+<rect x="928" y="431" width="152" height="10" rx="2" fill="#16A34A"/>
+<text x="1086" y="439" font-family="DejaVu Sans Mono, monospace" font-size="9" fill="#166534">act 1.049</text>
+<rect x="928" y="444" width="111" height="10" rx="2" fill="#DC2626"/>
+<text x="1045" y="452" font-family="DejaVu Sans Mono, monospace" font-size="9" font-weight="700" fill="#991B1B">dead 0.765 (1614 rows)</text>
+<rect x="28" y="530" width="1224" height="56" rx="8" fill="#0F172A"/>
+<text x="46" y="553" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#38BDF8">Remediation Path (Safe Post-Training): WeightSeal Enterprise Tier A1 on OLMo-2-0425-1B (2.97 GB)</text>
+<text x="46" y="573" font-family="DejaVu Sans Mono, monospace" font-size="10.5" fill="#E2E8F0">Scrubbed 18 confirmed dead rows · Preserved 11 ambiguous rows · max_active_logit_diff = 0.0 · KL = 3.235e-12 · Hybrid Ed25519+ML-DSA-65 PASS</text>
+<text x="28" y="606" font-family="DejaVu Sans, sans-serif" font-size="10.5" fill="#64748B">Note: Only these 5 Thai-audited p5 models have verified .safetensors dead-sink counts; the remaining 9 models in Fig. 1 are tokenizer-only audits ($0.00 GPU).</text>
+</svg>

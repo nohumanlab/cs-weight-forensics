@@ -1,0 +1,31 @@
+[package]
+name = "cs-wf-cli"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Dual-edition Pure-Rust CLI binary (cs-weight-forensics) for weight forensics, safety gates, WeightSeal Enterprise sanitization, and Fleet integrity (CS-WeightForensics Spec)"
+
+[[bin]]
+name = "cs-weight-forensics"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[features]
+default = ["community"]
+community = []
+
+[dependencies]
+cs-wf-audit = { path = "../cs-wf-audit" }
+cs-wf-cert = { path = "../cs-wf-cert" }
+cs-wf-core = { path = "../cs-wf-core" }
+cs-wf-ctscan = { path = "../cs-wf-ctscan" }
+cs-wf-license = { path = "../cs-wf-license" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,51 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/wf-metrology",
+    "crates/wf-pqc",
+    "crates/cs-wf-core",
+    "crates/cs-wf-audit",
+    "crates/cs-wf-ctscan",
+    "crates/cs-wf-cert",
+    "crates/cs-wf-license",
+    "crates/cs-wf-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+authors = ["NoHuman Lab"]
+license = "Apache-2.0"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "deny", check-cfg = ['cfg(feature, values("commercial-licensed", "enterprise-full"))'] }
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+[workspace.dependencies]
+base64 = "0.22"
+ed25519-dalek = { version = "3.0", default-features = false, features = ["zeroize"] }
+getrandom = "0.2"
+ml-dsa = { version = "0.1.2", default-features = false, features = ["alloc", "rand_core", "zeroize"] }
+rayon = "1.12"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["float_roundtrip"] }
+sha2 = "0.10"
+tempfile = "3.27"
+thiserror = "2.0"
+wf-metrology = { path = "crates/wf-metrology" }
+wf-pqc = { path = "crates/wf-pqc" }
+zeroize = { version = "1.8", features = ["derive"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
